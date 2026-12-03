@@ -17,12 +17,16 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-GameManager="*uid://b1gp8iajyhc8p"
+GameManager="*res://Scripts/GameManager.gd"
 
 [display]
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[dotnet]
+
+project/assembly_name="project-blame-shift"
 
 [gui]
 
@@ -39,3 +43,7 @@ textures/canvas_textures/default_texture_filter=0
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+
+[summer]
+
+version="0.8.8"
