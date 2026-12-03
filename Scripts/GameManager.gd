@@ -1,10 +1,11 @@
 extends Node
 
-const START_MOOD := 60
-const START_FUNDS := 10000
-const SPEECH_DAYS := 7
-const EVIDENCE_MAX := 3
-const TAX_BASE := 6000
+## Runs one game of Not Me!!!.
+## All content and rules come from Data/game_data.json; nothing about a problem,
+## action, score or tax rate is hardcoded here. Edit that file and the next run
+## picks it up, including mid-session (see _refresh_data_if_changed).
+
+const DATA_PATH := "res://Data/game_data.json"
 
 const SCENES := {
 	"menu": "res://Scenes/MainMenu.tscn",
@@ -17,131 +18,24 @@ const SCENES := {
 	"game_over": "res://Scenes/GameOver.tscn",
 }
 
-const APPROACHES := ["Blame", "Point out", "Defend"]
+# Loaded from the data file. The names are kept from the old constants so the
+# screens can read them the same way.
+var data: Dictionary = {}
+var APPROACHES: Array = []
+var ACTIONS: Array = []
+var PROBLEMS: Array = []
+var START_MOOD := 60
+var START_FUNDS := 10000
+var SPEECH_DAYS := 7
+var EVIDENCE_MAX := 3
+var TAX_BASE := 6000
+var MOOD_MIN := 0
+var MOOD_MAX := 100
 
-const ACTIONS := [
-	{"title": "Intelligence operation", "funds": 4000, "days": 3, "reliability": "++++-", "reliable": true},
-	{"title": "Expert advice", "funds": 2000, "days": 1, "reliability": "+++", "reliable": true},
-	{"title": "Confident advice", "funds": 500, "days": 1, "reliability": "---", "reliable": false},
-	{"title": "Social media", "funds": 2000, "days": 1, "reliability": "++++", "reliable": true},
-]
-
-const PROBLEMS := [
-	{
-		"title": "The Border Incident",
-		"memo": "A fishing boat was fired on in the bay before dawn. Two countries blame each other, and the morning papers already have photographs.",
-		"culprit": 1,
-		"approach": "Point out",
-		"mistake": 0,
-		"mistakes": ["They forged the patrol log", "They apologized too late"],
-		"intel_clue": "A duty officer's log places Country B's patrol boats in the bay at 04:10, forty minutes before the shooting.",
-		"countries": [
-			{
-				"name": "Country A",
-				"dossier": "Coastal neighbour. Its fishing fleet had the most to lose that night, and its coast guard is small.",
-				"facts": [
-					{"text": "Country A's harbour log shows its boats stayed in port that night.", "is_true": false},
-					{"text": "Country A's radio traffic is calm until 06:00, two hours after the shooting.", "is_true": false},
-					{"text": "Country A has asked for an independent inquiry.", "is_true": false},
-				],
-			},
-			{
-				"name": "Country B",
-				"dossier": "Its patrol boats control the bay. Its minister gave three different accounts before lunch.",
-				"facts": [
-					{"text": "Country B's patrol log is dated twice, in two different inks.", "is_true": true},
-					{"text": "A fisherman photographed B's boats inside the exclusion zone at dawn.", "is_true": true},
-					{"text": "Country B repainted its patrol numbers last week.", "is_true": false},
-				],
-			},
-			{
-				"name": "Country C",
-				"dossier": "Landlocked. Sells weapons to both sides and denies it in writing.",
-				"facts": [
-					{"text": "Country C's export licence lists forty patrol rifles for the bay.", "is_true": false},
-					{"text": "Country C's broker flew out on the morning of the incident.", "is_true": false},
-					{"text": "Country C offered to mediate the dispute.", "is_true": false},
-				],
-			},
-		],
-	},
-	{
-		"title": "The Grain Shortage",
-		"memo": "The northern granaries are empty and the capital has four days of bread. A convoy of aid never reached the border.",
-		"culprit": 2,
-		"approach": "Blame",
-		"mistake": 0,
-		"mistakes": ["They sold the aid convoy", "They lost the paperwork"],
-		"intel_clue": "The bill of lading was signed by Country C's broker, then sold a second time at a private auction.",
-		"countries": [
-			{
-				"name": "Country A",
-				"dossier": "The convoy crossed its territory. Its drivers were paid in cash and refuse to talk.",
-				"facts": [
-					{"text": "A's drivers photographed the convoy crossing the border intact.", "is_true": false},
-					{"text": "A's highway receipts are stamped at every toll booth.", "is_true": false},
-					{"text": "A's border office is understaffed this month.", "is_true": false},
-				],
-			},
-			{
-				"name": "Country B",
-				"dossier": "Its warehouses were the last stop on the manifest, and its night guard was sent home early.",
-				"facts": [
-					{"text": "B's customs stamp is missing from the manifest.", "is_true": false},
-					{"text": "B's warehouse receipts match every crate on the list.", "is_true": false},
-					{"text": "B's night guard was paid double for that shift.", "is_true": false},
-				],
-			},
-			{
-				"name": "Country C",
-				"dossier": "Its broker arranged the shipment and the insurance, then left the country.",
-				"facts": [
-					{"text": "Country C's broker sold the same convoy twice, to two buyers.", "is_true": true},
-					{"text": "Country C's port log shows the ship left empty.", "is_true": true},
-					{"text": "Country C denies owning the brokerage.", "is_true": false},
-				],
-			},
-		],
-	},
-	{
-		"title": "The Leaked Cable",
-		"memo": "A secret cable is on every front page. The press says it came from your embassy, and the streets are demanding a resignation.",
-		"culprit": 0,
-		"approach": "Point out",
-		"mistake": 0,
-		"mistakes": ["They leaked it themselves", "They blamed the press"],
-		"intel_clue": "The cable's tracking number was opened from Country A's foreign ministry, not from the newsroom.",
-		"countries": [
-			{
-				"name": "Country A",
-				"dossier": "Its foreign ministry denies everything. Its night clerk booked a flight the same evening.",
-				"facts": [
-					{"text": "The cable's access log shows an open from A's foreign ministry at 22:14.", "is_true": true},
-					{"text": "The ministry's night clerk booked a flight that same evening.", "is_true": true},
-					{"text": "The embassy shredder ran for six minutes.", "is_true": false},
-				],
-			},
-			{
-				"name": "Country B",
-				"dossier": "Its press attaché hosted the journalist for dinner, and its archive holds the same cable, unopened.",
-				"facts": [
-					{"text": "B's press attaché hosted the journalist for dinner.", "is_true": false},
-					{"text": "B's archive holds the same cable, still sealed.", "is_true": false},
-					{"text": "B's parliament asked for the file.", "is_true": false},
-				],
-			},
-			{
-				"name": "Country C",
-				"dossier": "Its newspaper printed the cable first, and its editor refuses to name the source.",
-				"facts": [
-					{"text": "C's intelligence service has a copy.", "is_true": false},
-					{"text": "C's newspaper printed the cable first.", "is_true": false},
-					{"text": "C's editor refuses to name the source.", "is_true": false},
-				],
-			},
-		],
-	},
-]
+var speech_rules: Dictionary = {}
+var tax_tiers: Array = []
+var intel_copy: Dictionary = {}
+var data_issues: Array[String] = []
 
 var round_index := 0
 var day_number := 1
@@ -157,6 +51,47 @@ var last_result: Dictionary = {}
 var last_taxes: Dictionary = {}
 var taxes_round := -1
 var rounds_survived := 0
+
+var _data_mtime := 0
+
+
+func _ready() -> void:
+	reload_data()
+
+
+func reload_data() -> void:
+	var result := GameData.load_from(DATA_PATH)
+	data = result["data"]
+	data_issues.clear()
+	for issue in result["issues"]:
+		data_issues.append(str(issue))
+		push_warning("game_data.json: " + str(issue))
+	_data_mtime = FileAccess.get_modified_time(DATA_PATH)
+	_apply(data)
+
+
+func _apply(loaded: Dictionary) -> void:
+	var settings: Dictionary = loaded["settings"]
+	START_MOOD = int(settings["start_mood"])
+	START_FUNDS = int(settings["start_funds"])
+	SPEECH_DAYS = int(settings["days_per_round"])
+	EVIDENCE_MAX = int(settings["evidence_max"])
+	TAX_BASE = int(settings["tax_base"])
+	MOOD_MIN = int(settings["mood_min"])
+	MOOD_MAX = int(settings["mood_max"])
+	APPROACHES = loaded["approaches"]
+	ACTIONS = loaded["actions"]
+	PROBLEMS = loaded["problems"]
+	speech_rules = loaded["speech"]
+	tax_tiers = loaded["tax_tiers"]
+	intel_copy = loaded["intel"]
+
+
+func _refresh_data_if_changed() -> void:
+	var mtime := FileAccess.get_modified_time(DATA_PATH)
+	if mtime != 0 and mtime != _data_mtime:
+		reload_data()
+		print("game_data.json reloaded (%d problems, %d actions)." % [PROBLEMS.size(), ACTIONS.size()])
 
 
 func ensure_run() -> void:
@@ -182,6 +117,7 @@ func _reset_run() -> void:
 
 
 func PlayGame(_problem_name: String = "Normal") -> int:
+	_refresh_data_if_changed()
 	_reset_run()
 	change_scene(SCENES.briefing)
 	return OK
@@ -204,36 +140,51 @@ func select_country(index: int) -> void:
 
 
 func can_take_action(index: int) -> bool:
-	var data: Dictionary = ACTIONS[index]
-	return funds >= int(data["funds"]) and days_left >= int(data["days"])
+	if selected_country < 0 or selected_country >= problem["countries"].size():
+		return false
+	var entry: Dictionary = ACTIONS[index]
+	return funds >= int(entry["funds"]) and days_left >= int(entry["days"])
 
 
 func take_action(index: int) -> bool:
 	if not can_take_action(index):
 		return false
-	var data: Dictionary = ACTIONS[index]
-	funds -= int(data["funds"])
-	days_left = maxi(days_left - int(data["days"]), 0)
-	action = data.duplicate()
+	var entry: Dictionary = ACTIONS[index]
+	funds -= int(entry["funds"])
+	days_left = maxi(days_left - int(entry["days"]), 0)
+	action = entry.duplicate()
 	action["index"] = index
-	intel_lines = _build_intel(data)
+	intel_lines = _build_intel(entry)
 	return true
 
 
-func _build_intel(data: Dictionary) -> Array[Dictionary]:
+func _build_intel(entry: Dictionary) -> Array[Dictionary]:
 	var lines: Array[Dictionary] = []
-	var country: Dictionary = problem["countries"][selected_country]
-	if bool(data["reliable"]):
-		lines.append({"text": "Source: %s desk, day %d." % [country["name"], day_number], "is_true": false})
-		lines.append({"text": problem["intel_clue"], "is_true": true})
-		lines.append({"text": "Analysts caution that the file is still thin.", "is_true": false})
-		lines.append({"text": "A second source corroborates the first report.", "is_true": false})
+	var countries: Array = problem["countries"]
+	var country: Dictionary = countries[clampi(selected_country, 0, countries.size() - 1)]
+	if bool(entry.get("reliable", true)):
+		lines.append({"text": _fill(str(intel_copy["source_line"]), {
+			"country": str(country["name"]),
+			"day": day_number,
+		}), "is_true": false})
+		lines.append({"text": str(problem["intel_clue"]), "is_true": true})
+		lines.append({"text": str(intel_copy["reliable_caution_line"]), "is_true": false})
+		lines.append({"text": str(intel_copy["reliable_confirm_line"]), "is_true": false})
 	else:
-		lines.append({"text": "A television panel spent an hour on the crisis.", "is_true": false})
-		var wrong: Dictionary = problem["countries"][(int(problem["culprit"]) + 1) % 3]
-		lines.append({"text": "The pundit insists %s is behind everything." % wrong["name"], "is_true": false})
-		lines.append({"text": "No documents were shown. The host called it a certainty.", "is_true": false})
+		lines.append({"text": str(intel_copy["unreliable_panel_line"]), "is_true": false})
+		var wrong: Dictionary = countries[(int(problem["culprit"]) + 1) % countries.size()]
+		lines.append({"text": _fill(str(intel_copy["unreliable_pundit_line"]), {
+			"country": str(wrong["name"]),
+		}), "is_true": false})
+		lines.append({"text": str(intel_copy["unreliable_note_line"]), "is_true": false})
 	return lines
+
+
+func _fill(template: String, values: Dictionary) -> String:
+	var text := template
+	for key in values:
+		text = text.replace("{%s}" % key, str(values[key]))
+	return text
 
 
 func add_evidence(text: String, is_true: bool, country: int) -> bool:
@@ -253,23 +204,15 @@ func give_speech(approach_name: String, country_index: int, mistake_index: int) 
 			true_evidence += 1
 	var score := 0
 	if country_index == int(problem["culprit"]):
-		score += 40
+		score += int(speech_rules["culprit_points"])
 	if approach_name == str(problem["approach"]):
-		score += 30
+		score += int(speech_rules["approach_points"])
 	if mistake_index == int(problem["mistake"]):
-		score += 10
-	score += mini(true_evidence, 2) * 10
-	var approved := score >= 60
-	var delta := 0
-	if score >= 80:
-		delta = 12
-	elif approved:
-		delta = 6
-	elif score >= 40:
-		delta = -10
-	else:
-		delta = -16
-	mood = clampi(mood + delta, 0, 100)
+		score += int(speech_rules["mistake_points"])
+	score += mini(true_evidence, int(speech_rules["true_evidence_cap"])) * int(speech_rules["true_evidence_points"])
+	var approved := score >= int(speech_rules["approval_threshold"])
+	var delta := _mood_delta_for(score)
+	mood = clampi(mood + delta, MOOD_MIN, MOOD_MAX)
 	last_result = {
 		"score": score,
 		"approved": approved,
@@ -280,17 +223,23 @@ func give_speech(approach_name: String, country_index: int, mistake_index: int) 
 	return last_result
 
 
+func _mood_delta_for(score: int) -> int:
+	var delta := 0
+	var best_min := -2147483648
+	for entry in speech_rules.get("mood_deltas", []):
+		var min_score := int(entry.get("min_score", 0))
+		if score >= min_score and min_score > best_min:
+			best_min = min_score
+			delta = int(entry.get("delta", 0))
+	return delta
+
+
 func collect_taxes() -> Dictionary:
 	if taxes_round == round_index:
 		return last_taxes
-	var willingness := "Low"
-	var rate := 0.15
-	if mood >= 70:
-		willingness = "High"
-		rate = 0.6
-	elif mood >= 40:
-		willingness = "Medium"
-		rate = 0.35
+	var tier := _tax_tier_for(mood)
+	var willingness := str(tier.get("willingness", "Low"))
+	var rate := float(tier.get("rate", 0.0))
 	var carried := funds
 	var taxes := int(round(float(TAX_BASE) * rate))
 	funds = carried + taxes
@@ -306,15 +255,28 @@ func collect_taxes() -> Dictionary:
 	return last_taxes
 
 
+func _tax_tier_for(current_mood: int) -> Dictionary:
+	var best: Dictionary = {}
+	for entry in tax_tiers:
+		var min_mood := int(entry.get("min_mood", 0))
+		if current_mood >= min_mood and (best.is_empty() or min_mood > int(best["min_mood"])):
+			best = entry
+	if best.is_empty() and not tax_tiers.is_empty():
+		best = tax_tiers[tax_tiers.size() - 1]
+	return best
+
+
 func next_round() -> void:
 	rounds_survived = round_index
-	if mood <= 0:
+	if mood <= MOOD_MIN:
 		change_scene(SCENES.game_over)
 		return
+	_refresh_data_if_changed()
 	round_index += 1
 	day_number += SPEECH_DAYS
 	days_left = SPEECH_DAYS
-	evidence.clear()
+	while evidence.size() > EVIDENCE_MAX:
+		evidence.pop_back()
 	selected_country = -1
 	action = {}
 	intel_lines.clear()

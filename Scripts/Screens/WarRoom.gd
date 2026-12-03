@@ -8,6 +8,7 @@ var dossier_label: Label
 var evidence_title: Label
 var evidence_list: VBoxContainer
 var speech_button: Button
+var action_buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -85,7 +86,7 @@ func _build_map(parent: VBoxContainer) -> void:
 	box.add_child(row)
 	var group := ButtonGroup.new()
 	country_buttons.clear()
-	for i in 3:
+	for i in GameManager.problem["countries"].size():
 		var country: Dictionary = GameManager.problem["countries"][i]
 		var button := GameUI.button(str(country["name"]), 15)
 		button.toggle_mode = true
@@ -136,6 +137,7 @@ func _build_actions(parent: VBoxContainer) -> void:
 		button.disabled = not GameManager.can_take_action(i)
 		button.pressed.connect(_on_action.bind(i))
 		grid.add_child(button)
+		action_buttons.append(button)
 
 
 func _build_status(parent: VBoxContainer) -> void:
@@ -177,8 +179,14 @@ func _build_evidence(parent: VBoxContainer) -> void:
 func _on_country(index: int) -> void:
 	GameManager.select_country(index)
 	speech_button.disabled = false
+	_refresh_actions()
 	_refresh_history()
 	_refresh_dossier()
+
+
+func _refresh_actions() -> void:
+	for i in action_buttons.size():
+		action_buttons[i].disabled = not GameManager.can_take_action(i)
 
 
 func _refresh_history() -> void:

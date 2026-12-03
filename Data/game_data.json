@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "settings": {
+    "start_mood": 60,
+    "start_funds": 10000,
+    "days_per_round": 7,
+    "evidence_max": 3,
+    "tax_base": 6000,
+    "mood_min": 0,
+    "mood_max": 100
+  },
+  "approaches": ["Blame", "Point out", "Defend"],
+  "actions": [
+    {
+      "id": "intelligence",
+      "title": "Intelligence operation",
+      "funds": 4000,
+      "days": 3,
+      "reliability": "++++-",
+      "reliable": true
+    },
+    {
+      "id": "expert",
+      "title": "Expert advice",
+      "funds": 2000,
+      "days": 1,
+      "reliability": "+++",
+      "reliable": true
+    },
+    {
+      "id": "hunch",
+      "title": "Confident advice",
+      "funds": 500,
+      "days": 1,
+      "reliability": "---",
+      "reliable": false
+    },
+    {
+      "id": "social_media",
+      "title": "Social media",
+      "funds": 2000,
+      "days": 1,
+      "reliability": "++++",
+      "reliable": true
+    }
+  ],
+  "speech": {
+    "culprit_points": 40,
+    "approach_points": 30,
+    "mistake_points": 10,
+    "true_evidence_points": 10,
+    "true_evidence_cap": 2,
+    "approval_threshold": 60,
+    "mood_deltas": [
+      {"min_score": 80, "delta": 12},
+      {"min_score": 60, "delta": 6},
+      {"min_score": 40, "delta": -10},
+      {"min_score": 0, "delta": -16}
+    ]
+  },
+  "taxes": {
+    "tiers": [
+      {"min_mood": 70, "willingness": "High", "rate": 0.6},
+      {"min_mood": 40, "willingness": "Medium", "rate": 0.35},
+      {"min_mood": 0, "willingness": "Low", "rate": 0.15}
+    ]
+  },
+  "intel": {
+    "source_line": "Source: {country} desk, day {day}.",
+    "reliable_caution_line": "Analysts caution that the file is still thin.",
+    "reliable_confirm_line": "A second source corroborates the first report.",
+    "unreliable_panel_line": "A television panel spent an hour on the crisis.",
+    "unreliable_pundit_line": "The pundit insists {country} is behind everything.",
+    "unreliable_note_line": "No documents were shown. The host called it a certainty."
+  },
+  "problems": [
+    {
+      "id": "border_incident",
+      "title": "The Border Incident",
+      "memo": "A fishing boat was fired on in the bay before dawn. Two countries blame each other, and the morning papers already have photographs.",
+      "culprit": 1,
+      "approach": "Point out",
+      "mistake": 0,
+      "mistakes": ["They forged the patrol log", "They apologized too late"],
+      "intel_clue": "A duty officer's log places Country B's patrol boats in the bay at 04:10, forty minutes before the shooting.",
+      "countries": [
+        {
+          "name": "Country A",
+          "dossier": "Coastal neighbour. Its fishing fleet had the most to lose that night, and its coast guard is small.",
+          "facts": [
+            {"text": "Country A's harbour log shows its boats stayed in port that night.", "is_true": false},
+            {"text": "Country A's radio traffic is calm until 06:00, two hours after the shooting.", "is_true": false},
+            {"text": "Country A has asked for an independent inquiry.", "is_true": false}
+          ]
+        },
+        {
+          "name": "Country B",
+          "dossier": "Its patrol boats control the bay. Its minister gave three different accounts before lunch.",
+          "facts": [
+            {"text": "Country B's patrol log is dated twice, in two different inks.", "is_true": true},
+            {"text": "A fisherman photographed B's boats inside the exclusion zone at dawn.", "is_true": true},
+            {"text": "Country B repainted its patrol numbers last week.", "is_true": false}
+          ]
+        },
+        {
+          "name": "Country C",
+          "dossier": "Landlocked. Sells weapons to both sides and denies it in writing.",
+          "facts": [
+            {"text": "Country C's export licence lists forty patrol rifles for the bay.", "is_true": false},
+            {"text": "Country C's broker flew out on the morning of the incident.", "is_true": false},
+            {"text": "Country C offered to mediate the dispute.", "is_true": false}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grain_shortage",
+      "title": "The Grain Shortage",
+      "memo": "The northern granaries are empty and the capital has four days of bread. A convoy of aid never reached the border.",
+      "culprit": 2,
+      "approach": "Blame",
+      "mistake": 0,
+      "mistakes": ["They sold the aid convoy", "They lost the paperwork"],
+      "intel_clue": "The bill of lading was signed by Country C's broker, then sold a second time at a private auction.",
+      "countries": [
+        {
+          "name": "Country A",
+          "dossier": "The convoy crossed its territory. Its drivers were paid in cash and refuse to talk.",
+          "facts": [
+            {"text": "A's drivers photographed the convoy crossing the border intact.", "is_true": false},
+            {"text": "A's highway receipts are stamped at every toll booth.", "is_true": false},
+            {"text": "A's border office is understaffed this month.", "is_true": false}
+          ]
+        },
+        {
+          "name": "Country B",
+          "dossier": "Its warehouses were the last stop on the manifest, and its night guard was sent home early.",
+          "facts": [
+            {"text": "B's customs stamp is missing from the manifest.", "is_true": false},
+            {"text": "B's warehouse receipts match every crate on the list.", "is_true": false},
+            {"text": "B's night guard was paid double for that shift.", "is_true": false}
+          ]
+        },
+        {
+          "name": "Country C",
+          "dossier": "Its broker arranged the shipment and the insurance, then left the country.",
+          "facts": [
+            {"text": "Country C's broker sold the same convoy twice, to two buyers.", "is_true": true},
+            {"text": "Country C's port log shows the ship left empty.", "is_true": true},
+            {"text": "Country C denies owning the brokerage.", "is_true": false}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leaked_cable",
+      "title": "The Leaked Cable",
+      "memo": "A secret cable is on every front page. The press says it came from your embassy, and the streets are demanding a resignation.",
+      "culprit": 0,
+      "approach": "Point out",
+      "mistake": 0,
+      "mistakes": ["They leaked it themselves", "They blamed the press"],
+      "intel_clue": "The cable's tracking number was opened from Country A's foreign ministry, not from the newsroom.",
+      "countries": [
+        {
+          "name": "Country A",
+          "dossier": "Its foreign ministry denies everything. Its night clerk booked a flight the same evening.",
+          "facts": [
+            {"text": "The cable's access log shows an open from A's foreign ministry at 22:14.", "is_true": true},
+            {"text": "The ministry's night clerk booked a flight that same evening.", "is_true": true},
+            {"text": "The embassy shredder ran for six minutes.", "is_true": false}
+          ]
+        },
+        {
+          "name": "Country B",
+          "dossier": "Its press attaché hosted the journalist for dinner, and its archive holds the same cable, unopened.",
+          "facts": [
+            {"text": "B's press attaché hosted the journalist for dinner.", "is_true": false},
+            {"text": "B's archive holds the same cable, still sealed.", "is_true": false},
+            {"text": "B's parliament asked for the file.", "is_true": false}
+          ]
+        },
+        {
+          "name": "Country C",
+          "dossier": "Its newspaper printed the cable first, and its editor refuses to name the source.",
+          "facts": [
+            {"text": "C's intelligence service has a copy.", "is_true": false},
+            {"text": "C's newspaper printed the cable first.", "is_true": false},
+            {"text": "C's editor refuses to name the source.", "is_true": false}
+          ]
+        }
+      ]
+    }
+  ]
+}
