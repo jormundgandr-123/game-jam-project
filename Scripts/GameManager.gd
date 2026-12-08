@@ -140,10 +140,10 @@ func select_country(index: int) -> void:
 
 
 func can_take_action(index: int) -> bool:
-	if selected_country < 0 or selected_country >= problem["countries"].size():
+	if index < 0 or index >= ACTIONS.size():
 		return false
 	var entry: Dictionary = ACTIONS[index]
-	return funds >= int(entry["funds"]) and days_left >= int(entry["days"])
+	return selected_country >= 0 and funds >= int(entry["funds"]) and days_left >= int(entry["days"])
 
 
 func take_action(index: int) -> bool:
@@ -162,21 +162,35 @@ func _build_intel(entry: Dictionary) -> Array[Dictionary]:
 	var lines: Array[Dictionary] = []
 	var countries: Array = problem["countries"]
 	var country: Dictionary = countries[clampi(selected_country, 0, countries.size() - 1)]
+	var country_intel: Dictionary = country.get("intel", {})
+	var copy := intel_copy.duplicate()
+	copy.merge(entry.get("intel", {}), true)
+	var action_intel: Dictionary = country_intel.get("actions", {}).get(str(entry.get("id", "")), {})
+	copy.merge(action_intel, true)
 	if bool(entry.get("reliable", true)):
-		lines.append({"text": _fill(str(intel_copy["source_line"]), {
+		lines.append({"text": _fill(str(copy["source_line"]), {
 			"country": str(country["name"]),
 			"day": day_number,
 		}), "is_true": false})
-		lines.append({"text": str(problem["intel_clue"]), "is_true": true})
-		lines.append({"text": str(intel_copy["reliable_caution_line"]), "is_true": false})
-		lines.append({"text": str(intel_copy["reliable_confirm_line"]), "is_true": false})
+		var clue_text := str(problem["intel_clue"])
+		var clue_true := true
+		var country_clue: Dictionary = country_intel.get("clue", {})
+		if not str(country_clue.get("text", "")).is_empty():
+			clue_text = str(country_clue["text"])
+			clue_true = bool(country_clue.get("is_true", false))
+		lines.append({"text": _fill(clue_text, {
+			"country": str(country["name"]),
+			"day": day_number,
+		}), "is_true": clue_true})
+		lines.append({"text": str(copy["reliable_caution_line"]), "is_true": false})
+		lines.append({"text": str(copy["reliable_confirm_line"]), "is_true": false})
 	else:
-		lines.append({"text": str(intel_copy["unreliable_panel_line"]), "is_true": false})
+		lines.append({"text": str(copy["unreliable_panel_line"]), "is_true": false})
 		var wrong: Dictionary = countries[(int(problem["culprit"]) + 1) % countries.size()]
-		lines.append({"text": _fill(str(intel_copy["unreliable_pundit_line"]), {
+		lines.append({"text": _fill(str(copy["unreliable_pundit_line"]), {
 			"country": str(wrong["name"]),
 		}), "is_true": false})
-		lines.append({"text": str(intel_copy["unreliable_note_line"]), "is_true": false})
+		lines.append({"text": str(copy["unreliable_note_line"]), "is_true": false})
 	return lines
 
 
@@ -187,12 +201,36 @@ func _fill(template: String, values: Dictionary) -> String:
 	return text
 
 
+func evidence_count_for(country: int) -> int:
+	var count := 0
+	for item in evidence:
+		if int(item.get("country", -1)) == country:
+			count += 1
+	return count
+
+
+func evidence_for(country: int) -> Array:
+	var out: Array = []
+	for item in evidence:
+		if int(item.get("country", -1)) == country:
+			out.append(item)
+	return out
+
+
+func remove_evidence(text: String) -> bool:
+	for i in evidence.size():
+		if str(evidence[i]["text"]) == text:
+			evidence.remove_at(i)
+			return true
+	return false
+
+
 func add_evidence(text: String, is_true: bool, country: int) -> bool:
-	if evidence.size() >= EVIDENCE_MAX:
-		return false
 	for item in evidence:
 		if str(item["text"]) == text:
 			return false
+	if evidence_count_for(country) >= EVIDENCE_MAX:
+		return false
 	evidence.append({"text": text, "is_true": is_true, "country": country})
 	return true
 
@@ -200,7 +238,8 @@ func add_evidence(text: String, is_true: bool, country: int) -> bool:
 func give_speech(approach_name: String, country_index: int, mistake_index: int) -> Dictionary:
 	var true_evidence := 0
 	for item in evidence:
-		if bool(item["is_true"]):
+		var item_country := int(item.get("country", -1))
+		if bool(item["is_true"]) and item_country == country_index:
 			true_evidence += 1
 	var score := 0
 	if country_index == int(problem["culprit"]):
@@ -275,8 +314,7 @@ func next_round() -> void:
 	round_index += 1
 	day_number += SPEECH_DAYS
 	days_left = SPEECH_DAYS
-	while evidence.size() > EVIDENCE_MAX:
-		evidence.pop_back()
+	evidence.clear()
 	selected_country = -1
 	action = {}
 	intel_lines.clear()

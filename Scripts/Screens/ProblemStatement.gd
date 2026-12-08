@@ -6,7 +6,7 @@ func _ready() -> void:
 	var gm := GameManager
 	var column := GameUI.build_screen(
 		self,
-		"Day %d" % gm.day_number,
+		"Day %d · %d days left" % [gm.day_number, gm.days_left],
 		"Morning briefing",
 		"Round %d" % (gm.round_index + 1)
 	)
@@ -21,7 +21,7 @@ func _ready() -> void:
 	memo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(memo)
 	box.add_child(HSeparator.new())
-	GameUI.info_row(box, "Next speech", "day %d (%d days away)" % [gm.day_number + gm.days_left, gm.days_left])
+	GameUI.info_row(box, "Speech in", "%d day%s" % [gm.days_left, "" if gm.days_left == 1 else "s"])
 	GameUI.info_row(box, "Funds in the treasury", GameUI.money(gm.funds))
 
 	var spacer := Control.new()

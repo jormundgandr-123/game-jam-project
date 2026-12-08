@@ -12,7 +12,7 @@ func _ready() -> void:
 	country_index = gm.selected_country
 	var column := GameUI.build_screen(
 		self,
-		"Day %d" % gm.day_number,
+		"Day %d · %d days left" % [gm.day_number, gm.days_left],
 		"Speech preparation",
 		"Round %d" % (gm.round_index + 1)
 	)
@@ -51,10 +51,11 @@ func _ready() -> void:
 	evidence_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(evidence_scroll)
 	var evidence_list: VBoxContainer = evidence_scroll.get_meta("box")
-	if gm.evidence.is_empty():
+	var shown_evidence := gm.evidence_for(country_index)
+	if shown_evidence.is_empty():
 		evidence_list.add_child(GameUI.label("No evidence attached. The speech will be thin.", 11))
 	else:
-		for item in gm.evidence:
+		for item in shown_evidence:
 			var text := GameUI.label("• " + str(item["text"]), 11)
 			text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -68,7 +69,7 @@ func _ready() -> void:
 	side.add_child(brief)
 	var brief_box: VBoxContainer = brief.get_meta("box")
 	brief_box.add_child(GameUI.label("The country is watching.", 13))
-	GameUI.info_row(brief_box, "Evidence attached", "%d of %d" % [gm.evidence.size(), GameManager.EVIDENCE_MAX])
+	GameUI.info_row(brief_box, "Evidence attached", "%d" % shown_evidence.size())
 	GameUI.info_row(brief_box, "Public mood", "%d%%" % gm.mood)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL

@@ -54,7 +54,7 @@ func _ready() -> void:
 
 	var column := GameUI.build_screen(
 		self,
-		"Day %d" % gm.day_number,
+		"Day %d · %d days left" % [gm.day_number, gm.days_left],
 		"Speech verdict",
 		"Round %d" % (gm.round_index + 1)
 	)

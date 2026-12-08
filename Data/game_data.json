@@ -9,7 +9,11 @@
     "mood_min": 0,
     "mood_max": 100
   },
-  "approaches": ["Blame", "Point out", "Defend"],
+  "approaches": [
+    "Blame",
+    "Point out",
+    "Defend"
+  ],
   "actions": [
     {
       "id": "intelligence",
@@ -17,7 +21,12 @@
       "funds": 4000,
       "days": 3,
       "reliability": "++++-",
-      "reliable": true
+      "reliable": true,
+      "intel": {
+        "source_line": "Intercepted cable traffic, {country} desk, day {day}.",
+        "reliable_caution_line": "The intercept is authentic, but the translation is still being checked.",
+        "reliable_confirm_line": "A second intercept, recorded independently, matches the first."
+      }
     },
     {
       "id": "expert",
@@ -25,7 +34,12 @@
       "funds": 2000,
       "days": 1,
       "reliability": "+++",
-      "reliable": true
+      "reliable": true,
+      "intel": {
+        "source_line": "A retired {country} analyst briefed the ministry on day {day}.",
+        "reliable_caution_line": "She left government service years ago; her access may be stale.",
+        "reliable_confirm_line": "Her old service file corroborates the dates she cites."
+      }
     },
     {
       "id": "hunch",
@@ -33,7 +47,12 @@
       "funds": 500,
       "days": 1,
       "reliability": "---",
-      "reliable": false
+      "reliable": false,
+      "intel": {
+        "unreliable_panel_line": "A late-night panel argued about the crisis on air.",
+        "unreliable_pundit_line": "The pundit insists {country} is behind everything, citing a hunch.",
+        "unreliable_note_line": "No documents were shown. The host changed the subject twice."
+      }
     },
     {
       "id": "social_media",
@@ -41,7 +60,12 @@
       "funds": 2000,
       "days": 1,
       "reliability": "++++",
-      "reliable": true
+      "reliable": true,
+      "intel": {
+        "source_line": "Open-source feeds traced to {country}, day {day}.",
+        "reliable_caution_line": "The posting account is new; its history is thin.",
+        "reliable_confirm_line": "Archived copies of the posts predate the crisis."
+      }
     }
   ],
   "speech": {
@@ -52,17 +76,41 @@
     "true_evidence_cap": 2,
     "approval_threshold": 60,
     "mood_deltas": [
-      {"min_score": 80, "delta": 12},
-      {"min_score": 60, "delta": 6},
-      {"min_score": 40, "delta": -10},
-      {"min_score": 0, "delta": -16}
+      {
+        "min_score": 80,
+        "delta": 12
+      },
+      {
+        "min_score": 60,
+        "delta": 6
+      },
+      {
+        "min_score": 40,
+        "delta": -10
+      },
+      {
+        "min_score": 0,
+        "delta": -16
+      }
     ]
   },
   "taxes": {
     "tiers": [
-      {"min_mood": 70, "willingness": "High", "rate": 0.6},
-      {"min_mood": 40, "willingness": "Medium", "rate": 0.35},
-      {"min_mood": 0, "willingness": "Low", "rate": 0.15}
+      {
+        "min_mood": 70,
+        "willingness": "High",
+        "rate": 0.6
+      },
+      {
+        "min_mood": 40,
+        "willingness": "Medium",
+        "rate": 0.35
+      },
+      {
+        "min_mood": 0,
+        "willingness": "Low",
+        "rate": 0.15
+      }
     ]
   },
   "intel": {
@@ -81,35 +129,125 @@
       "culprit": 1,
       "approach": "Point out",
       "mistake": 0,
-      "mistakes": ["They forged the patrol log", "They apologized too late"],
-      "intel_clue": "A duty officer's log places Country B's patrol boats in the bay at 04:10, forty minutes before the shooting.",
+      "mistakes": [
+        "They forged the patrol log",
+        "They apologized too late"
+      ],
+      "intel_clue": "A duty officer's log places Brevik's patrol boats in the bay at 04:10, forty minutes before the shooting.",
       "countries": [
         {
-          "name": "Country A",
+          "name": "Aldan",
           "dossier": "Coastal neighbour. Its fishing fleet had the most to lose that night, and its coast guard is small.",
           "facts": [
-            {"text": "Country A's harbour log shows its boats stayed in port that night.", "is_true": false},
-            {"text": "Country A's radio traffic is calm until 06:00, two hours after the shooting.", "is_true": false},
-            {"text": "Country A has asked for an independent inquiry.", "is_true": false}
-          ]
+            {
+              "text": "Aldan's harbour log shows its boats stayed in port that night.",
+              "is_true": false
+            },
+            {
+              "text": "Aldan's radio traffic is calm until 06:00, two hours after the shooting.",
+              "is_true": false
+            },
+            {
+              "text": "Aldan has asked for an independent inquiry.",
+              "is_true": false
+            }
+          ],
+          "intel": {
+            "clue": {
+              "text": "Cross-checks clear {country}: every boat was logged in harbour, and the radar picture agrees.",
+              "is_true": false
+            },
+            "actions": {
+              "intelligence": {
+                "source_line": "Intercepted coastal watch traffic, {country} desk, day {day}."
+              },
+              "expert": {
+                "source_line": "A retired {country} fishery officer briefed the ministry on day {day}."
+              },
+              "hunch": {
+                "unreliable_panel_line": "A fishing forum blamed {country} within an hour of the shooting."
+              },
+              "social_media": {
+                "source_line": "Open-source feeds traced to {country} harbour webcams, day {day}."
+              }
+            }
+          }
         },
         {
-          "name": "Country B",
+          "name": "Brevik",
           "dossier": "Its patrol boats control the bay. Its minister gave three different accounts before lunch.",
           "facts": [
-            {"text": "Country B's patrol log is dated twice, in two different inks.", "is_true": true},
-            {"text": "A fisherman photographed B's boats inside the exclusion zone at dawn.", "is_true": true},
-            {"text": "Country B repainted its patrol numbers last week.", "is_true": false}
-          ]
+            {
+              "text": "Brevik's patrol log is dated twice, in two different inks.",
+              "is_true": true
+            },
+            {
+              "text": "A fisherman photographed Brevik's boats inside the exclusion zone at dawn.",
+              "is_true": true
+            },
+            {
+              "text": "Brevik repainted its patrol numbers last week.",
+              "is_true": false
+            }
+          ],
+          "intel": {
+            "clue": {
+              "text": "A duty officer's log places {country}'s patrol boats in the bay at 04:10, forty minutes before the shooting.",
+              "is_true": true
+            },
+            "actions": {
+              "intelligence": {
+                "source_line": "Intercepted patrol traffic, {country} desk, day {day}."
+              },
+              "expert": {
+                "source_line": "A retired {country} naval attaché briefed the ministry on day {day}."
+              },
+              "hunch": {
+                "unreliable_panel_line": "A late-night panel argued the {country} minister had 'something to hide'."
+              },
+              "social_media": {
+                "source_line": "Open-source feeds traced to {country} patrol boat crews, day {day}."
+              }
+            }
+          }
         },
         {
-          "name": "Country C",
+          "name": "Corvin",
           "dossier": "Landlocked. Sells weapons to both sides and denies it in writing.",
           "facts": [
-            {"text": "Country C's export licence lists forty patrol rifles for the bay.", "is_true": false},
-            {"text": "Country C's broker flew out on the morning of the incident.", "is_true": false},
-            {"text": "Country C offered to mediate the dispute.", "is_true": false}
-          ]
+            {
+              "text": "Corvin's export licence lists forty patrol rifles for the bay.",
+              "is_true": false
+            },
+            {
+              "text": "Corvin's broker flew out on the morning of the incident.",
+              "is_true": false
+            },
+            {
+              "text": "Corvin offered to mediate the dispute.",
+              "is_true": false
+            }
+          ],
+          "intel": {
+            "clue": {
+              "text": "{country} is landlocked; its rifles are accounted for and never near the water.",
+              "is_true": false
+            },
+            "actions": {
+              "intelligence": {
+                "source_line": "Intercepted broker calls, {country} desk, day {day}."
+              },
+              "expert": {
+                "source_line": "A retired {country} arms inspector briefed the ministry on day {day}."
+              },
+              "hunch": {
+                "unreliable_panel_line": "A weapons forum doxxed {country}'s broker before the papers did."
+              },
+              "social_media": {
+                "source_line": "Open-source feeds traced to {country} arms dealers, day {day}."
+              }
+            }
+          }
         }
       ]
     },
@@ -119,36 +257,126 @@
       "memo": "The northern granaries are empty and the capital has four days of bread. A convoy of aid never reached the border.",
       "culprit": 2,
       "approach": "Blame",
-      "mistake": 0,
-      "mistakes": ["They sold the aid convoy", "They lost the paperwork"],
-      "intel_clue": "The bill of lading was signed by Country C's broker, then sold a second time at a private auction.",
+      "mistake": 1,
+      "mistakes": [
+        "They sold the aid convoy",
+        "They lost the paperwork"
+      ],
+      "intel_clue": "The bill of lading was signed by Varek's broker, then sold a second time at a private auction.",
       "countries": [
         {
-          "name": "Country A",
+          "name": "Sorrel",
           "dossier": "The convoy crossed its territory. Its drivers were paid in cash and refuse to talk.",
           "facts": [
-            {"text": "A's drivers photographed the convoy crossing the border intact.", "is_true": false},
-            {"text": "A's highway receipts are stamped at every toll booth.", "is_true": false},
-            {"text": "A's border office is understaffed this month.", "is_true": false}
-          ]
+            {
+              "text": "Sorrel's drivers photographed the convoy crossing the border intact.",
+              "is_true": false
+            },
+            {
+              "text": "Sorrel's highway receipts are stamped at every toll booth.",
+              "is_true": false
+            },
+            {
+              "text": "Sorrel's border office is understaffed this month.",
+              "is_true": false
+            }
+          ],
+          "intel": {
+            "clue": {
+              "text": "{country}'s drivers kept toll receipts and weighbridge tickets that match the manifest.",
+              "is_true": false
+            },
+            "actions": {
+              "intelligence": {
+                "source_line": "Intercepted convoy chatter, {country} route desk, day {day}."
+              },
+              "expert": {
+                "source_line": "A retired {country} transport inspector briefed the ministry on day {day}."
+              },
+              "hunch": {
+                "unreliable_panel_line": "A logistics podcast blamed {country}'s drivers for 'losing' the grain."
+              },
+              "social_media": {
+                "source_line": "Open-source feeds traced to {country} truck stops, day {day}."
+              }
+            }
+          }
         },
         {
-          "name": "Country B",
+          "name": "Tavish",
           "dossier": "Its warehouses were the last stop on the manifest, and its night guard was sent home early.",
           "facts": [
-            {"text": "B's customs stamp is missing from the manifest.", "is_true": false},
-            {"text": "B's warehouse receipts match every crate on the list.", "is_true": false},
-            {"text": "B's night guard was paid double for that shift.", "is_true": false}
-          ]
+            {
+              "text": "Tavish's customs stamp is missing from the manifest.",
+              "is_true": false
+            },
+            {
+              "text": "Tavish's warehouse receipts match every crate on the list.",
+              "is_true": false
+            },
+            {
+              "text": "Tavish's night guard was paid double for that shift.",
+              "is_true": false
+            }
+          ],
+          "intel": {
+            "clue": {
+              "text": "{country}'s warehouse logs show the shipment was already gone when the inspectors arrived.",
+              "is_true": false
+            },
+            "actions": {
+              "intelligence": {
+                "source_line": "Intercepted silo radio, {country} warehouse desk, day {day}."
+              },
+              "expert": {
+                "source_line": "A retired {country} grain board analyst briefed the ministry on day {day}."
+              },
+              "hunch": {
+                "unreliable_panel_line": "A commodities trader on TV accused {country} of hoarding."
+              },
+              "social_media": {
+                "source_line": "Open-source feeds traced to {country} commodity markets, day {day}."
+              }
+            }
+          }
         },
         {
-          "name": "Country C",
+          "name": "Varek",
           "dossier": "Its broker arranged the shipment and the insurance, then left the country.",
           "facts": [
-            {"text": "Country C's broker sold the same convoy twice, to two buyers.", "is_true": true},
-            {"text": "Country C's port log shows the ship left empty.", "is_true": true},
-            {"text": "Country C denies owning the brokerage.", "is_true": false}
-          ]
+            {
+              "text": "Varek's broker sold the same convoy twice, to two buyers.",
+              "is_true": true
+            },
+            {
+              "text": "Varek's port log shows the ship left empty.",
+              "is_true": true
+            },
+            {
+              "text": "Varek denies owning the brokerage.",
+              "is_true": false
+            }
+          ],
+          "intel": {
+            "clue": {
+              "text": "The bill of lading was signed by {country}'s broker, then sold a second time at a private auction.",
+              "is_true": true
+            },
+            "actions": {
+              "intelligence": {
+                "source_line": "Intercepted broker traffic, {country} desk, day {day}."
+              },
+              "expert": {
+                "source_line": "A retired {country} customs officer briefed the ministry on day {day}."
+              },
+              "hunch": {
+                "unreliable_panel_line": "A markets pundit whispered that {country}'s broker 'knew too much'."
+              },
+              "social_media": {
+                "source_line": "Open-source feeds traced to {country} auction houses, day {day}."
+              }
+            }
+          }
         }
       ]
     },
@@ -159,35 +387,125 @@
       "culprit": 0,
       "approach": "Point out",
       "mistake": 0,
-      "mistakes": ["They leaked it themselves", "They blamed the press"],
-      "intel_clue": "The cable's tracking number was opened from Country A's foreign ministry, not from the newsroom.",
+      "mistakes": [
+        "They leaked it themselves",
+        "They blamed the press"
+      ],
+      "intel_clue": "The cable's tracking number was opened from Merrow's foreign ministry, not from the newsroom.",
       "countries": [
         {
-          "name": "Country A",
+          "name": "Merrow",
           "dossier": "Its foreign ministry denies everything. Its night clerk booked a flight the same evening.",
           "facts": [
-            {"text": "The cable's access log shows an open from A's foreign ministry at 22:14.", "is_true": true},
-            {"text": "The ministry's night clerk booked a flight that same evening.", "is_true": true},
-            {"text": "The embassy shredder ran for six minutes.", "is_true": false}
-          ]
+            {
+              "text": "The cable's access log shows an open from Merrow's foreign ministry at 22:14.",
+              "is_true": true
+            },
+            {
+              "text": "Merrow's night clerk booked a flight that same evening.",
+              "is_true": true
+            },
+            {
+              "text": "The embassy shredder ran for six minutes.",
+              "is_true": false
+            }
+          ],
+          "intel": {
+            "clue": {
+              "text": "The cable's tracking number was opened from {country}'s foreign ministry, not from the newsroom.",
+              "is_true": true
+            },
+            "actions": {
+              "intelligence": {
+                "source_line": "Intercepted ministry traffic, {country} desk, day {day}."
+              },
+              "expert": {
+                "source_line": "A retired {country} press officer briefed the ministry on day {day}."
+              },
+              "hunch": {
+                "unreliable_panel_line": "A late-night panel argued about the leak, and someone named {country}."
+              },
+              "social_media": {
+                "source_line": "Open-source feeds traced to {country} forums, day {day}."
+              }
+            }
+          }
         },
         {
-          "name": "Country B",
+          "name": "Halden",
           "dossier": "Its press attaché hosted the journalist for dinner, and its archive holds the same cable, unopened.",
           "facts": [
-            {"text": "B's press attaché hosted the journalist for dinner.", "is_true": false},
-            {"text": "B's archive holds the same cable, still sealed.", "is_true": false},
-            {"text": "B's parliament asked for the file.", "is_true": false}
-          ]
+            {
+              "text": "Halden's press attaché hosted the journalist for dinner.",
+              "is_true": false
+            },
+            {
+              "text": "Halden's archive holds the same cable, still sealed.",
+              "is_true": false
+            },
+            {
+              "text": "Halden's parliament asked for the file.",
+              "is_true": false
+            }
+          ],
+          "intel": {
+            "clue": {
+              "text": "{country}'s attaché has an alibi: the journalist was still at his table when the cable ran.",
+              "is_true": false
+            },
+            "actions": {
+              "intelligence": {
+                "source_line": "Intercepted embassy traffic, {country} press desk, day {day}."
+              },
+              "expert": {
+                "source_line": "A retired {country} diplomat briefed the ministry on day {day}."
+              },
+              "hunch": {
+                "unreliable_panel_line": "A gossip account doxxed {country}'s press attaché the same night."
+              },
+              "social_media": {
+                "source_line": "Open-source feeds traced to {country} social accounts, day {day}."
+              }
+            }
+          }
         },
         {
-          "name": "Country C",
+          "name": "Ivo",
           "dossier": "Its newspaper printed the cable first, and its editor refuses to name the source.",
           "facts": [
-            {"text": "C's intelligence service has a copy.", "is_true": false},
-            {"text": "C's newspaper printed the cable first.", "is_true": false},
-            {"text": "C's editor refuses to name the source.", "is_true": false}
-          ]
+            {
+              "text": "Ivo's intelligence service has a copy.",
+              "is_true": false
+            },
+            {
+              "text": "Ivo's newspaper printed the cable first.",
+              "is_true": false
+            },
+            {
+              "text": "Ivo's editor refuses to name the source.",
+              "is_true": false
+            }
+          ],
+          "intel": {
+            "clue": {
+              "text": "{country}'s editor refused to name a source and printed nothing extra.",
+              "is_true": false
+            },
+            "actions": {
+              "intelligence": {
+                "source_line": "Intercepted newsroom traffic, {country} desk, day {day}."
+              },
+              "expert": {
+                "source_line": "A retired {country} editor briefed the ministry on day {day}."
+              },
+              "hunch": {
+                "unreliable_panel_line": "A media critic blamed {country}'s editor for the leak on prime time."
+              },
+              "social_media": {
+                "source_line": "Open-source feeds traced to {country} subscribers, day {day}."
+              }
+            }
+          }
         }
       ]
     }

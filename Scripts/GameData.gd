@@ -179,6 +179,7 @@ static func _actions(raw: Variant, issues: Array[String]) -> Array:
 			"days": maxi(int(_number(entry, "days", 0)), 0),
 			"reliability": str(entry.get("reliability", "")),
 			"reliable": bool(entry.get("reliable", true)),
+			"intel": _action_intel(entry.get("intel", {})),
 		})
 	if out.is_empty():
 		issues.append("No usable actions; defaults are used.")
@@ -235,6 +236,16 @@ static func _intel(raw: Variant, issues: Array[String]) -> Dictionary:
 	var out: Dictionary = DEFAULT_INTEL.duplicate()
 	if typeof(raw) != TYPE_DICTIONARY:
 		issues.append("\"intel\" must be an object; defaults are used.")
+		return out
+	for key in DEFAULT_INTEL:
+		if raw.has(key) and not str(raw[key]).strip_edges().is_empty():
+			out[key] = str(raw[key])
+	return out
+
+
+static func _action_intel(raw: Variant) -> Dictionary:
+	var out: Dictionary = {}
+	if typeof(raw) != TYPE_DICTIONARY:
 		return out
 	for key in DEFAULT_INTEL:
 		if raw.has(key) and not str(raw[key]).strip_edges().is_empty():
@@ -324,7 +335,28 @@ static func _countries(raw: Variant, where: String, issues: Array[String]) -> Ar
 			facts.append({"text": text, "is_true": bool(fact.get("is_true", false))})
 		if facts.is_empty():
 			issues.append("%s / %s has no facts to file as evidence." % [where, name])
-		out.append({"name": name, "dossier": str(entry.get("dossier", "")), "facts": facts})
+		out.append({
+			"name": name,
+			"dossier": str(entry.get("dossier", "")),
+			"facts": facts,
+			"intel": _country_intel(entry.get("intel", {})),
+		})
+	return out
+
+
+static func _country_intel(raw: Variant) -> Dictionary:
+	var out := {"clue": {}, "actions": {}}
+	if typeof(raw) != TYPE_DICTIONARY:
+		return out
+	var clue: Variant = raw.get("clue", {})
+	if typeof(clue) == TYPE_DICTIONARY:
+		var clue_text := str(clue.get("text", "")).strip_edges()
+		if not clue_text.is_empty():
+			out["clue"] = {"text": clue_text, "is_true": bool(clue.get("is_true", false))}
+	var actions: Variant = raw.get("actions", {})
+	if typeof(actions) == TYPE_DICTIONARY:
+		for key in actions:
+			out["actions"][str(key)] = _action_intel(actions[key])
 	return out
 
 
