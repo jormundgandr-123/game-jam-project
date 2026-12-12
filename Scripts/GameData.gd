@@ -7,16 +7,15 @@ extends RefCounted
 ## reports anything a person needs to fix, so a bad edit never breaks the run.
 
 const DEFAULT_SETTINGS := {
-	"start_mood": 60,
+	"start_mood": 50,
 	"start_funds": 10000,
 	"days_per_round": 7,
 	"evidence_max": 3,
-	"tax_base": 6000,
 	"mood_min": 0,
 	"mood_max": 100,
 }
 
-const DEFAULT_APPROACHES := ["Blame", "Point out", "Defend"]
+const DEFAULT_APPROACHES := ["Blame", "Point out"]
 
 const DEFAULT_ACTIONS := [
 	{"id": "intelligence", "title": "Intelligence operation", "funds": 4000, "days": 3, "reliability": "++++-", "reliable": true},
@@ -26,11 +25,6 @@ const DEFAULT_ACTIONS := [
 ]
 
 const DEFAULT_SPEECH := {
-	"culprit_points": 40,
-	"approach_points": 30,
-	"mistake_points": 10,
-	"true_evidence_points": 10,
-	"true_evidence_cap": 2,
 	"approval_threshold": 60,
 	"mood_deltas": [
 		{"min_score": 80, "delta": 12},
@@ -293,6 +287,7 @@ static func _problems(raw: Variant, approaches: Array, issues: Array[String]) ->
 		if not approaches.has(approach):
 			issues.append("%s: approach \"%s\" is not listed in \"approaches\"; using \"%s\"." % [where, approach, approaches[0]])
 			approach = approaches[0]
+		var points := _points(entry.get("points", {}), approaches, countries.size(), mistakes.size(), where, issues)
 		var clue := str(entry.get("intel_clue", ""))
 		if clue.is_empty():
 			issues.append("%s has no intel_clue, so good intel reveals no clue." % where)
@@ -302,6 +297,7 @@ static func _problems(raw: Variant, approaches: Array, issues: Array[String]) ->
 			"memo": str(entry.get("memo", "")),
 			"culprit": culprit,
 			"approach": approach,
+			"points": points,
 			"mistake": mistake,
 			"mistakes": mistakes,
 			"intel_clue": clue,
@@ -352,11 +348,41 @@ static func _country_intel(raw: Variant) -> Dictionary:
 	if typeof(clue) == TYPE_DICTIONARY:
 		var clue_text := str(clue.get("text", "")).strip_edges()
 		if not clue_text.is_empty():
-			out["clue"] = {"text": clue_text, "is_true": bool(clue.get("is_true", false))}
+			out["clue"] = {"text": clue_text, "is_true": bool(clue.get("is_true", false)), "points": int(_number(clue, "points", 0))}
 	var actions: Variant = raw.get("actions", {})
 	if typeof(actions) == TYPE_DICTIONARY:
 		for key in actions:
 			out["actions"][str(key)] = _action_intel(actions[key])
+	return out
+
+
+static func _points(raw: Variant, approaches: Array, country_count: int, mistake_count: int, where: String, issues: Array[String]) -> Dictionary:
+	var out := {"approach": {}, "countries": [], "mistakes": []}
+	if typeof(raw) != TYPE_DICTIONARY:
+		issues.append("%s has no \"points\" table; flat defaults are used." % where)
+	else:
+		var approach_raw: Variant = raw.get("approach", {})
+		if typeof(approach_raw) == TYPE_DICTIONARY:
+			for name in approaches:
+				out["approach"][name] = int(_number(approach_raw, name, 10.0))
+		out["countries"] = _point_list(raw.get("countries", []), country_count)
+		out["mistakes"] = _point_list(raw.get("mistakes", []), mistake_count)
+	if out["approach"].is_empty():
+		for name in approaches:
+			out["approach"][name] = 10
+	return out
+
+
+static func _point_list(raw: Variant, count: int) -> Array:
+	var out: Array = []
+	for i in count:
+		var value: Variant = raw[i] if typeof(raw) == TYPE_ARRAY and i < raw.size() else 10
+		if typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT:
+			out.append(int(value))
+		elif typeof(value) == TYPE_STRING and str(value).is_valid_float():
+			out.append(int(float(str(value))))
+		else:
+			out.append(10)
 	return out
 
 

@@ -13,11 +13,11 @@ keeps running with a safe fallback.
 
 | Block | What it holds |
 | --- | --- |
-| `settings` | Starting mood and funds, days per round, evidence slots, tax base, mood range |
-| `approaches` | The speech approaches you can pick, e.g. `Blame`, `Point out`, `Defend` |
+| `settings` | Starting mood and funds, days per round, evidence slots, mood range |
+| `approaches` | The speech approaches you can pick, e.g. `Blame`, `Point out` |
 | `actions` | War room actions: `title`, `funds`, `days`, `reliability` (text shown), `reliable` (true = intel shows the clue) |
-| `speech` | Points for right culprit / approach / mistake / true evidence, the approval threshold, and the mood change per score band |
-| `taxes.tiers` | Mood band → willingness label and tax rate |
+| `speech` | The approval threshold and the mood change per score band |
+| `taxes.tiers` | Mood band → willingness label shown on the tax report |
 | `intel` | The filler lines around gathered intel. `{country}` and `{day}` are replaced |
 | `problems` | One entry per round; rounds cycle through them in order |
 
@@ -31,6 +31,11 @@ keeps running with a safe fallback.
   "culprit": 1,
   "approach": "Point out",
   "mistake": 0,
+  "points": {
+    "approach": {"Blame": 10, "Point out": 30},
+    "countries": [10, 40, 5],
+    "mistakes": [15, 5]
+  },
   "mistakes": ["First mistake option", "Second mistake option"],
   "intel_clue": "The sentence good intel reveals.",
   "countries": [
@@ -42,6 +47,9 @@ keeps running with a safe fallback.
 ```
 
 `culprit` is the index of the country that did it. `mistake` is the index of the
-honest admission that fits the speech. Two or more countries are required; add a
-fourth or fifth and the war room map grows with it. Facts marked `"is_true": true`
-are the ones that score as decisive evidence.
+honest admission that fits the speech. `points` holds the per-option score:
+`approach` maps each approach name to points, `countries` and `mistakes` are
+index-aligned arrays. A country's `intel.clue` may carry `"points"`, which score
+when that clue is gathered as evidence and `"is_true": true`. Two or more
+countries are required; add a fourth or fifth and the war room map grows with
+it. Facts marked `"is_true": true` are the ones that score as decisive evidence.

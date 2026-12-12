@@ -1,18 +1,16 @@
 {
   "version": 1,
   "settings": {
-    "start_mood": 60,
+    "start_mood": 50,
     "start_funds": 10000,
     "days_per_round": 7,
     "evidence_max": 3,
-    "tax_base": 6000,
     "mood_min": 0,
     "mood_max": 100
   },
   "approaches": [
     "Blame",
-    "Point out",
-    "Defend"
+    "Point out"
   ],
   "actions": [
     {
@@ -69,11 +67,6 @@
     }
   ],
   "speech": {
-    "culprit_points": 40,
-    "approach_points": 30,
-    "mistake_points": 10,
-    "true_evidence_points": 10,
-    "true_evidence_cap": 2,
     "approval_threshold": 60,
     "mood_deltas": [
       {
@@ -129,6 +122,11 @@
       "culprit": 1,
       "approach": "Point out",
       "mistake": 0,
+      "points": {
+        "approach": {"Blame": 10, "Point out": 30},
+        "countries": [10, 40, 5],
+        "mistakes": [15, 5]
+      },
       "mistakes": [
         "They forged the patrol log",
         "They apologized too late"
@@ -155,7 +153,8 @@
           "intel": {
             "clue": {
               "text": "Cross-checks clear {country}: every boat was logged in harbour, and the radar picture agrees.",
-              "is_true": false
+              "is_true": false,
+              "points": 10
             },
             "actions": {
               "intelligence": {
@@ -193,7 +192,8 @@
           "intel": {
             "clue": {
               "text": "A duty officer's log places {country}'s patrol boats in the bay at 04:10, forty minutes before the shooting.",
-              "is_true": true
+              "is_true": true,
+              "points": 15
             },
             "actions": {
               "intelligence": {
@@ -231,7 +231,8 @@
           "intel": {
             "clue": {
               "text": "{country} is landlocked; its rifles are accounted for and never near the water.",
-              "is_true": false
+              "is_true": false,
+              "points": 10
             },
             "actions": {
               "intelligence": {
@@ -258,6 +259,11 @@
       "culprit": 2,
       "approach": "Blame",
       "mistake": 1,
+      "points": {
+        "approach": {"Blame": 30, "Point out": 10},
+        "countries": [10, 20, 40],
+        "mistakes": [5, 15]
+      },
       "mistakes": [
         "They sold the aid convoy",
         "They lost the paperwork"
@@ -284,7 +290,8 @@
           "intel": {
             "clue": {
               "text": "{country}'s drivers kept toll receipts and weighbridge tickets that match the manifest.",
-              "is_true": false
+              "is_true": false,
+              "points": 10
             },
             "actions": {
               "intelligence": {
@@ -322,7 +329,8 @@
           "intel": {
             "clue": {
               "text": "{country}'s warehouse logs show the shipment was already gone when the inspectors arrived.",
-              "is_true": false
+              "is_true": false,
+              "points": 10
             },
             "actions": {
               "intelligence": {
@@ -360,7 +368,8 @@
           "intel": {
             "clue": {
               "text": "The bill of lading was signed by {country}'s broker, then sold a second time at a private auction.",
-              "is_true": true
+              "is_true": true,
+              "points": 15
             },
             "actions": {
               "intelligence": {
@@ -387,6 +396,11 @@
       "culprit": 0,
       "approach": "Point out",
       "mistake": 0,
+      "points": {
+        "approach": {"Blame": 10, "Point out": 30},
+        "countries": [40, 15, 10],
+        "mistakes": [15, 5]
+      },
       "mistakes": [
         "They leaked it themselves",
         "They blamed the press"
@@ -413,7 +427,8 @@
           "intel": {
             "clue": {
               "text": "The cable's tracking number was opened from {country}'s foreign ministry, not from the newsroom.",
-              "is_true": true
+              "is_true": true,
+              "points": 15
             },
             "actions": {
               "intelligence": {
@@ -451,7 +466,8 @@
           "intel": {
             "clue": {
               "text": "{country}'s attaché has an alibi: the journalist was still at his table when the cable ran.",
-              "is_true": false
+              "is_true": false,
+              "points": 10
             },
             "actions": {
               "intelligence": {
@@ -489,7 +505,8 @@
           "intel": {
             "clue": {
               "text": "{country}'s editor refused to name a source and printed nothing extra.",
-              "is_true": false
+              "is_true": false,
+              "points": 10
             },
             "actions": {
               "intelligence": {

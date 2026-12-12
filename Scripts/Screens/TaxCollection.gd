@@ -23,6 +23,7 @@ func _ready() -> void:
 	box.add_child(GameUI.label("Tax collection report", 18))
 	GameUI.info_row(box, "Public mood after speech", "%d%%" % int(taxes["mood"]))
 	GameUI.info_row(box, "Willingness to pay", str(taxes["willingness"]))
+	GameUI.info_row(box, "Days of work this round", "%d" % int(taxes.get("days_passed", 0)))
 	GameUI.info_row(box, "Taxes collected", "+" + GameUI.money(int(taxes["taxes"])))
 	GameUI.info_row(box, "Funds carried over", GameUI.money(int(taxes["carried"])))
 	GameUI.info_row(box, "New funds total", GameUI.money(int(taxes["total"])))

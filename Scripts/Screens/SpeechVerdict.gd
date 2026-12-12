@@ -76,7 +76,15 @@ func _ready() -> void:
 	stamp.add_theme_color_override("font_color", Color(0.22, 0.45, 0.18) if approved else Color(0.55, 0.15, 0.1))
 	stamp.rotation = -0.06
 	info.add_child(stamp)
-	info.add_child(GameUI.label("Speech score: %d / 100" % int(result["score"]), 15))
+	info.add_child(GameUI.label("Speech score: %d" % int(result["score"]), 15))
+	var breakdown: Dictionary = result.get("breakdown", {})
+	if not breakdown.is_empty():
+		info.add_child(GameUI.label("Country %d · approach %d · mistake %d · evidence %d" % [
+			int(breakdown.get("country", 0)),
+			int(breakdown.get("approach", 0)),
+			int(breakdown.get("mistake", 0)),
+			int(breakdown.get("evidence", 0)),
+		], 11))
 	var delta := int(result["delta"])
 	var delta_text := "Public mood %s%d points" % ["+" if delta >= 0 else "", delta]
 	info.add_child(GameUI.label(delta_text, 13))

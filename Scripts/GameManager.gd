@@ -28,7 +28,6 @@ var START_MOOD := 60
 var START_FUNDS := 10000
 var SPEECH_DAYS := 7
 var EVIDENCE_MAX := 3
-var TAX_BASE := 6000
 var MOOD_MIN := 0
 var MOOD_MAX := 100
 
@@ -76,7 +75,6 @@ func _apply(loaded: Dictionary) -> void:
 	START_FUNDS = int(settings["start_funds"])
 	SPEECH_DAYS = int(settings["days_per_round"])
 	EVIDENCE_MAX = int(settings["evidence_max"])
-	TAX_BASE = int(settings["tax_base"])
 	MOOD_MIN = int(settings["mood_min"])
 	MOOD_MAX = int(settings["mood_max"])
 	APPROACHES = loaded["approaches"]
@@ -171,26 +169,28 @@ func _build_intel(entry: Dictionary) -> Array[Dictionary]:
 		lines.append({"text": _fill(str(copy["source_line"]), {
 			"country": str(country["name"]),
 			"day": day_number,
-		}), "is_true": false})
+		}), "is_true": false, "points": 0})
 		var clue_text := str(problem["intel_clue"])
 		var clue_true := true
+		var clue_points := 0
 		var country_clue: Dictionary = country_intel.get("clue", {})
 		if not str(country_clue.get("text", "")).is_empty():
 			clue_text = str(country_clue["text"])
 			clue_true = bool(country_clue.get("is_true", false))
+			clue_points = int(country_clue.get("points", 0))
 		lines.append({"text": _fill(clue_text, {
 			"country": str(country["name"]),
 			"day": day_number,
-		}), "is_true": clue_true})
-		lines.append({"text": str(copy["reliable_caution_line"]), "is_true": false})
-		lines.append({"text": str(copy["reliable_confirm_line"]), "is_true": false})
+		}), "is_true": clue_true, "points": clue_points})
+		lines.append({"text": str(copy["reliable_caution_line"]), "is_true": false, "points": 0})
+		lines.append({"text": str(copy["reliable_confirm_line"]), "is_true": false, "points": 0})
 	else:
-		lines.append({"text": str(copy["unreliable_panel_line"]), "is_true": false})
+		lines.append({"text": str(copy["unreliable_panel_line"]), "is_true": false, "points": 0})
 		var wrong: Dictionary = countries[(int(problem["culprit"]) + 1) % countries.size()]
 		lines.append({"text": _fill(str(copy["unreliable_pundit_line"]), {
 			"country": str(wrong["name"]),
-		}), "is_true": false})
-		lines.append({"text": str(copy["unreliable_note_line"]), "is_true": false})
+		}), "is_true": false, "points": 0})
+		lines.append({"text": str(copy["unreliable_note_line"]), "is_true": false, "points": 0})
 	return lines
 
 
@@ -225,31 +225,32 @@ func remove_evidence(text: String) -> bool:
 	return false
 
 
-func add_evidence(text: String, is_true: bool, country: int) -> bool:
+func add_evidence(text: String, is_true: bool, country: int, points: int = 0) -> bool:
 	for item in evidence:
 		if str(item["text"]) == text:
 			return false
 	if evidence_count_for(country) >= EVIDENCE_MAX:
 		return false
-	evidence.append({"text": text, "is_true": is_true, "country": country})
+	evidence.append({"text": text, "is_true": is_true, "country": country, "points": points})
 	return true
 
 
 func give_speech(approach_name: String, country_index: int, mistake_index: int) -> Dictionary:
+	var pts: Dictionary = problem.get("points", {})
+	var approach_points := int(pts.get("approach", {}).get(approach_name, 0))
+	var country_list: Array = pts.get("countries", [])
+	var country_points := int(country_list[country_index]) if country_index >= 0 and country_index < country_list.size() else 0
+	var mistake_list: Array = pts.get("mistakes", [])
+	var mistake_points := int(mistake_list[mistake_index]) if mistake_index >= 0 and mistake_index < mistake_list.size() else 0
 	var true_evidence := 0
+	var evidence_points := 0
 	for item in evidence:
-		var item_country := int(item.get("country", -1))
-		if bool(item["is_true"]) and item_country == country_index:
+		if bool(item["is_true"]) and int(item.get("country", -1)) == country_index:
 			true_evidence += 1
-	var score := 0
-	if country_index == int(problem["culprit"]):
-		score += int(speech_rules["culprit_points"])
-	if approach_name == str(problem["approach"]):
-		score += int(speech_rules["approach_points"])
-	if mistake_index == int(problem["mistake"]):
-		score += int(speech_rules["mistake_points"])
-	score += mini(true_evidence, int(speech_rules["true_evidence_cap"])) * int(speech_rules["true_evidence_points"])
+			evidence_points += int(item.get("points", 0))
+	var score := country_points + approach_points + mistake_points + evidence_points
 	var approved := score >= int(speech_rules["approval_threshold"])
+	var mood_before := mood
 	var delta := _mood_delta_for(score)
 	mood = clampi(mood + delta, MOOD_MIN, MOOD_MAX)
 	last_result = {
@@ -257,7 +258,14 @@ func give_speech(approach_name: String, country_index: int, mistake_index: int) 
 		"approved": approved,
 		"delta": delta,
 		"mood": mood,
+		"mood_before": mood_before,
 		"true_evidence": true_evidence,
+		"breakdown": {
+			"country": country_points,
+			"approach": approach_points,
+			"mistake": mistake_points,
+			"evidence": evidence_points,
+		},
 	}
 	return last_result
 
@@ -278,9 +286,11 @@ func collect_taxes() -> Dictionary:
 		return last_taxes
 	var tier := _tax_tier_for(mood)
 	var willingness := str(tier.get("willingness", "Low"))
-	var rate := float(tier.get("rate", 0.0))
+	var mood_before := int(last_result.get("mood_before", mood))
+	var score := int(last_result.get("score", 0))
+	var days_passed := maxi(SPEECH_DAYS - days_left, 1)
 	var carried := funds
-	var taxes := int(round(float(TAX_BASE) * rate))
+	var taxes := int(round(float(mood_before * 10 + score) * days_passed))
 	funds = carried + taxes
 	last_taxes = {
 		"mood": mood,
@@ -288,7 +298,7 @@ func collect_taxes() -> Dictionary:
 		"taxes": taxes,
 		"carried": carried,
 		"total": funds,
-		"rate": rate,
+		"days_passed": days_passed,
 	}
 	taxes_round = round_index
 	return last_taxes

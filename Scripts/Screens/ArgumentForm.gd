@@ -26,26 +26,22 @@ func _ready() -> void:
 	body.add_child(main_panel)
 	var box: VBoxContainer = main_panel.get_meta("box")
 
-	box.add_child(GameUI.label("1  Approach", 15))
+	var countries: Array = gm.problem["countries"]
+	var target := "None selected"
+	if country_index >= 0 and country_index < countries.size():
+		target = str(countries[country_index]["name"])
+	box.add_child(GameUI.label("Country : " + target, 15))
+
+	box.add_child(HSeparator.new())
+	box.add_child(GameUI.label("Approach", 15))
 	_option_row(box, GameManager.APPROACHES, _on_approach)
 
-	box.add_child(GameUI.label("2  Country", 15))
-	var names: Array = []
-	for country in gm.problem["countries"]:
-		names.append(str(country["name"]))
-	var country_buttons := _option_row(box, names, _on_country)
-	if country_index >= 0:
-		for i in country_buttons.size():
-			if i == country_index:
-				country_buttons[i].text += " (locked in)"
-				country_buttons[i].button_pressed = true
-			else:
-				country_buttons[i].disabled = true
-
-	box.add_child(GameUI.label("3  Their mistake", 15))
+	box.add_child(HSeparator.new())
+	box.add_child(GameUI.label("Their mistake", 15))
 	var mistakes: Array = gm.problem["mistakes"]
 	_option_row(box, mistakes, _on_mistake)
 
+	box.add_child(HSeparator.new())
 	box.add_child(GameUI.label("Attached evidence", 15))
 	var evidence_scroll := GameUI.scroll_list(110)
 	evidence_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -100,11 +96,6 @@ func _option_row(parent: VBoxContainer, options: Array, handler: Callable) -> Ar
 
 func _on_approach(index: int) -> void:
 	approach_index = index
-	_update_speech_button()
-
-
-func _on_country(index: int) -> void:
-	country_index = index
 	_update_speech_button()
 
 

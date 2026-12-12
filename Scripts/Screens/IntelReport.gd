@@ -112,7 +112,7 @@ func _on_gather() -> void:
 	elif GameManager.evidence_count_for(intel_country) >= GameManager.EVIDENCE_MAX:
 		notice.text = "The evidence tray is full (%d). Remove something in the war room first." % GameManager.EVIDENCE_MAX
 		_flash(tray_panel)
-	elif GameManager.add_evidence(str(line["text"]), bool(line["is_true"]), intel_country):
+	elif GameManager.add_evidence(str(line["text"]), bool(line["is_true"]), intel_country, int(line.get("points", 0))):
 		GameManager.change_scene(GameManager.SCENES.war_room)
 	else:
 		notice.text = "Already in the evidence tray. Pick another sentence or go back."
